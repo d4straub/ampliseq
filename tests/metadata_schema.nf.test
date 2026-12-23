@@ -1,0 +1,165 @@
+nextflow_pipeline {
+
+    name "Test metadata schema"
+    script "../main.nf"
+    tag "pipeline"
+    profile "test_fasta"
+
+    test("-profile test_fasta -stub --metadata without an ID column fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-missing-id", ".tsv")
+                    metadata.text = "condition\tsample\ncontrol\tS1\ntreatment\tS2\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("QIIME2/Rachis identifier column") } || workflow.stderr.any { it.contains("QIIME2/Rachis identifier column") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with an empty ID fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-empty-id", ".tsv")
+                    metadata.text = "ID\tcondition\n\tcontrol\nS2\ttreatment\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("QIIME2/Rachis identifier column") } || workflow.stderr.any { it.contains("QIIME2/Rachis identifier column") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with the ID column not first fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-id-not-first", ".tsv")
+                    metadata.text = "condition\tID\ncontrol\tS1\ntreatment\tS2\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("Metadata ID column must be the first column") } || workflow.stderr.any { it.contains("Metadata ID column must be the first column") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with a second ID column fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-second-id", ".tsv")
+                    metadata.text = "ID\tcondition\tsample-id\nS1\tcontrol\tS1\nS2\ttreatment\tS2\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("only one QIIME2/Rachis identifier column") } || workflow.stderr.any { it.contains("only one QIIME2/Rachis identifier column") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with duplicate IDs fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-duplicate-id", ".tsv")
+                    metadata.text = "sAmPlE-iD\tcondition\nS1\tcontrol\nS1\ttreatment\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("Detected duplicate metadata IDs") } || workflow.stderr.any { it.contains("Detected duplicate metadata IDs") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with a non-tsv extension fails") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata", ".txt")
+                    metadata.text = "ID\tcondition\nS1\tcontrol\nS2\ttreatment\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains(".tsv") && it.contains("metadata") } || workflow.stderr.any { it.contains(".tsv") && it.contains("metadata") } }
+            )
+        }
+    }
+
+    test("-profile test_fasta -stub --metadata with a mixed-case sample-id header passes") {
+
+        when {
+            options "-stub -c ${projectDir}/conf/test_stub_limits.config"
+            params {
+                outdir = "$outputDir"
+                ref_taxonomy_storage = "$outputDir/ref-storage"
+                metadata = {
+                    def metadata = File.createTempFile("metadata-sample-id", ".tsv")
+                    metadata.text = "sAmPlE-iD\tcondition\nS1\tcontrol\nS2\ttreatment\n"
+                    metadata.absolutePath
+                }()
+            }
+        }
+
+        then {
+            assert workflow.success
+        }
+    }
+}

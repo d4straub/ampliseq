@@ -1,0 +1,84 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/ampliseq/master/assets/schema_metadata.json",
+    "title": "nf-core/ampliseq pipeline - params.metadata schema",
+    "description": "Schema for the metadata file provided with params.metadata",
+    "$comment": "validateMetadata() in subworkflows/local/utils_nfcore_ampliseq_pipeline/main.nf checks that the ID header is first, that no second ID header exists, and that ID values are unique.",
+    "type": "array",
+    "minItems": 1,
+    "items": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "sampleid": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "sample id": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "sample-id": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "featureid": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "feature id": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "feature-id": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "#SampleID": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "#Sample ID": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "#OTUID": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "#OTU ID": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            },
+            "sample_name": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            }
+        },
+        "not": {
+            "propertyNames": {
+                "not": {
+                    "pattern": "^(?:[iI][dD]|[sS][aA][mM][pP][lL][eE][iI][dD]|[sS][aA][mM][pP][lL][eE] [iI][dD]|[sS][aA][mM][pP][lL][eE]-[iI][dD]|[fF][eE][aA][tT][uU][rR][eE][iI][dD]|[fF][eE][aA][tT][uU][rR][eE] [iI][dD]|[fF][eE][aA][tT][uU][rR][eE]-[iI][dD]|#SampleID|#Sample ID|#OTUID|#OTU ID|sample_name)$"
+                }
+            }
+        },
+        "patternProperties": {
+            "^(?:[iI][dD]|[sS][aA][mM][pP][lL][eE][iI][dD]|[sS][aA][mM][pP][lL][eE] [iI][dD]|[sS][aA][mM][pP][lL][eE]-[iI][dD]|[fF][eE][aA][tT][uU][rR][eE][iI][dD]|[fF][eE][aA][tT][uU][rR][eE] [iI][dD]|[fF][eE][aA][tT][uU][rR][eE]-[iI][dD]|#SampleID|#Sample ID|#OTUID|#OTU ID|sample_name)$": {
+                "minLength": 1,
+                "errorMessage": "Metadata ID must be non-empty"
+            }
+        },
+        "additionalProperties": {
+            "type": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+            ]
+        },
+        "errorMessage": "Each metadata row must have a non-empty QIIME2/Rachis identifier column (allowed headers: ID, sampleid, sample ID, sample-id, featureid, feature ID, feature-id, #SampleID, #Sample ID, #OTUID, #OTU ID, or sample_name)"
+    }
+}

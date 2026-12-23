@@ -234,9 +234,52 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
+// Check that the metadata ID header is first and its values are unique
+//
+def isMetadataIdHeader(String header) {
+    def aliases = ['ID', 'sampleid', 'sample ID', 'sample-id', 'featureid', 'feature ID', 'feature-id']
+    return aliases.any { alias -> header.equalsIgnoreCase(alias) } || header in ['#SampleID', '#Sample ID', '#OTUID', '#OTU ID', 'sample_name']
+}
+
+def validateMetadata() {
+    def rows = file(params.metadata, checkIfExists: true).splitCsv(header: false, sep: '\t')
+    def header = rows ? rows[0] : []
+    if (!header || !isMetadataIdHeader(header[0])) {
+        error("Metadata ID column must be the first column and use one of the QIIME2/Rachis identifier headers: ID, sampleid, sample ID, sample-id, featureid, feature ID, feature-id, #SampleID, #Sample ID, #OTUID, #OTU ID, or sample_name.")
+    }
+    def otherIdHeaders = header.drop(1).findAll { column -> isMetadataIdHeader(column) }
+    if (otherIdHeaders) {
+        error("Metadata must have only one QIIME2/Rachis identifier column, but found additional identifier header(s): ${otherIdHeaders.join(', ')}")
+    }
+    ['metadata_category', 'metadata_category_barplot'].each { param ->
+        if (params[param]) {
+            def missing = params[param].tokenize(',').findAll { category -> !(category in header) }
+            if (missing) {
+                error("`--${param}` contains column(s) not found in metadata header: ${missing.join(', ')}")
+            }
+        }
+    }
+    def ids = rows.drop(1).collect { row -> row ? row[0] : '' }.findAll { id -> id }
+    def seen = new LinkedHashSet()
+    def duplicates = new LinkedHashSet()
+    ids.each { id ->
+        if (!seen.add(id)) {
+            duplicates << id
+        }
+    }
+    if (duplicates) {
+        error("Detected duplicate metadata IDs in column '${header[0]}': ${duplicates.join(', ')}")
+    }
+}
+
+//
 // Check and validate pipeline parameters
 //
 def validateInputParameters() {
+    if (params.metadata) {
+        validateMetadata()
+    }
+
     if ( !params.multiregion && !params.input_fasta && (!params.primer_fwd || !params.primer_rev) && !params.skip_cutadapt ) {
         error("Incompatible parameters: `--primer_fwd` and `--primer_rev` are required for primer trimming. If primer trimming is not needed, use `--skip_cutadapt`.")
     }

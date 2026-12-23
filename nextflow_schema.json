@@ -45,9 +45,12 @@
                 "metadata": {
                     "type": "string",
                     "format": "file-path",
-                    "description": "Path to metadata sheet, when missing most downstream analysis are skipped (barplots, PCoA plots, ...).",
-                    "help_text": "This is optional, but for performing downstream analysis such as barplots, diversity indices or differential abundance testing, a metadata file is essential.\n\nRelated parameter:\n- `--metadata_category` (optional) to choose columns that are used for testing significance\n\nFor example:\n\n```bash\n--metadata \"path/to/metadata.tsv\"\n```\n\nThe first column in the tab-separated metadata file is the sample identifier column (required header: `ID`) and defines the sample or feature IDs associated with your study. More details are in the usage documentation.",
-                    "fa_icon": "fas fa-file-csv"
+                    "mimetype": "text/tsv",
+                    "pattern": "^\\S+\\.tsv$",
+                    "description": "Path to metadata sheet; the first column must be the only QIIME2/Rachis identifier column (e.g. `ID`) and contain unique IDs. When missing, most downstream analysis is skipped (barplots, PCoA plots, ...).",
+                    "help_text": "This is optional, but for performing downstream analysis such as barplots, diversity indices or differential abundance testing, a metadata file is essential.\n\nRelated parameter:\n- `--metadata_category` (optional) to choose columns that are used for testing significance\n\nFor example:\n\n```bash\n--metadata \"path/to/metadata.tsv\"\n```\n\nThe file must have the extension `.tsv`. The first column in the tab-separated metadata file is the sample identifier column (must use one of the QIIME2/Rachis reserved identifier headers, such as `ID` or `sample-id`) and defines the sample or feature IDs associated with your study. More details are in the usage documentation.",
+                    "fa_icon": "fas fa-file-csv",
+                    "schema": "assets/schema_metadata.json"
                 },
                 "multiregion": {
                     "type": "string",
