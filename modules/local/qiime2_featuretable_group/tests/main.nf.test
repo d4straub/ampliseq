@@ -1,0 +1,75 @@
+nextflow_process {
+
+    name "Test Process QIIME2_FEATURETABLE_GROUP"
+    script "../main.nf"
+    process "QIIME2_FEATURETABLE_GROUP"
+    tag "modules"
+    tag "modules_local"
+    tag "qiime2_featuretable_group"
+
+    // Minimal QIIME2 FeatureTable[Frequency] artifact with samples S1 and S2.
+    test("metadata column named group is quoted in the where clause") {
+
+        when {
+            process {
+                """
+                def dir = File.createTempDir()
+                def metadata = new File(dir, "metadata.tsv")
+                metadata.text = "ID\\tgroup\\nS1\\tA\\nS2\\tB\\n"
+                def table = new File(dir, "table.qza")
+                table.bytes = [
+                    "UEsDBBQAAAAIAAZZl116eEYrNQIAALsEAAA1AAAAMGM5Yjg0ZTMtZGVmZi00MjE1LWFlMDktMjE4ZDZjMWFkNjczL2NoZWNrc3Vt",
+                    "cy5zaGE1MTLFk0mOVDkQhvd1irwAVDgG23EAFr0BqVvqfTgGqSQqqwUJErcnUtVI1Al4mzfIDn//8PTMXTHWtGLYmqVasGeGiJ+w",
+                    "OjOrvAYB6VE3YjukY+IE7AdWyqAtgUJj6sJ0rMyteHpKBMYp5F0gq9/tHOBNwEeABwxlvFz+/fD3P399+vhwQME9tIwF+hpTVkrG",
+                    "TkjlQajbmGblJCMfLrMnWZ7iNRfMWeFNrNrT2RvbfNQBQJ5mntPVCtF0YBnaKbHti3Ri9OSBSpfLc94s7Gbvf9jz5wdMmAnaKiC5",
+                    "lca8r5pQEssTTwCrjUZp5t3zwDVkCJYUU9ugdAw3mIeDFqai9McwtsXEi/bwMiFNEB5B41QtaXUAbhLBl8ud5bHSbt++5Lubnc/5",
+                    "/jy9PD/oH8/svy8v3/NqV8/HX/H1lC0Y3vlFRSs/ba3sNSE7qQnaZoqVQTlzkegYNDokWgeb3eaJQrcxexuD0QpBquXeOY7OV9Zs",
+                    "7Llia+2aFtEovQ/bvk2mb6D86Wa3p5fr1zbsPESYLYkW071BX8NqsJysBOZ9Vh7UVJu5V5Y4TARqvwz5rC0L8cwiSpFB23l5F4bP",
+                    "lrGbIUbWyTOVoaUKH5PEEceCgxxyxIS3aC/XsHd5/f7asj/f+t/Y3v4AwzVHgWmmOzKMs2Hfzy3t0slmQopNIYfDur6Ogt1cWstW",
+                    "59vVua/truNMHe20c5LK6PO7KK2z+4XDxzaMZt7enZ2iy4Sbkd4man7P8//bK99PUEsDBBQAAAAIAAZZl108HUbKKwAAACkAAAAs",
+                    "AAAAMGM5Yjg0ZTMtZGVmZi00MjE1LWFlMDktMjE4ZDZjMWFkNjczL1ZFUlNJT04L9PT0dVUw4kosSs7ILEu1UjDXM+RKK0rMTS3P",
+                    "L8q2UjAyMDLTM9Ez4AIAUEsDBBQAAAAIAAZZl11KQYoJcwAAAHMAAAAyAAAAMGM5Yjg0ZTMtZGVmZi00MjE1LWFlMDktMjE4ZDZj",
+                    "MWFkNjczL21ldGFkYXRhLnlhbWwNy70KwjAQAOA9T5EXiOSn1jZjkYCIuIiLOFxzFwi0tsbLUJ9ev/2rNaOXOvZj15BTSCmpxpq9",
+                    "AtK9sqbDNhrA9uAEbyt5GQi4FrrBONEjFHpXesXtKdJSZmAvh9P1crdGH3MJMwsEBvXJ3/90bqflOQ8/UEsDBBQAAAAIAAZZl108",
+                    "lKMEEQUAACCEAAA8AAAAMGM5Yjg0ZTMtZGVmZi00MjE1LWFlMDktMjE4ZDZjMWFkNjczL2RhdGEvZmVhdHVyZS10YWJsZS5iaW9t",
+                    "7ZxNTBtHFMdnd21i4QSWqK0gotKKplUuJrYLFHFoqAotkaqEFitFqYhs4wUsGdtdbyInvRCph7SnHDnSW4855uhIPeTIMceol+bQ",
+                    "A6cqp9L9mNndmXptgzAB+/87MMzs85vZ3TeP5zcz/LK08NWlwSuDxCYWIxGikiCHFO1nvs6uZ2kp0fIJLX+XWfugc22UtqtUv6a4",
+                    "9TqVy3y3uGhLHwqwfupUwSgB/cjS4hfLdrlK6xotX8q8XCVf040HObNYKTv1Wm67WtJ9+5w9Yr8j1F5Fu75I5ql9K+Q9EiPFgts+",
+                    "JknOJ1RvTsS4+RH3m5w2X0/U0WM+rOqd6Ak0EdnRs0Svxx09GxVjO2cm7hulzsb1QUCf4uhbpteHrd9Hmb4HulFzHq0aY+J0/JLk",
+                    "jaVZyfrxx3nJGeemXtaNnKkXEvmHnYwzEhhnhNM35OhbN3Tn5ScKltIO9F0J6Ity+gac+65t5ZwX0un9SkL9IknS9oj1e4yUy49c",
+                    "Pyjq+58eifObzA4bUcI5wnZ+c2ecMxUAOL7+8vY3EqETRPRTFrcqWiaXL+nazQXOPhlK0H9YbJlmde769Xyxsp1wfcZkxdik85b4",
+                    "panXTDbnvHlokU6mZxKpdCL9aSaVnJuemZtOTX42OzuVTrvXB4R5spFyywtC+0qat3uvPcWPPzYMGwAAAAAAAAAA0PuIeVWWH9WE",
+                    "RPu2buYKOTPH6ptG5X414bdaX/SNYp2QYqHG5RG0kH5Xbt1ekKxv5ez7+W6Uzz+IeS42nKff8nLPaf3VSn++v7A84Zsxtx6j+T83",
+                    "T0hC84QAfiDoB9i8vDYu2pvL8gn16/qBiGe/Lz/k+zmgdZU6kiTrf6m13mu0fKLx+p7R+v4Ef5+NMV5OnD/n1Q+Izw9+ABzHDyS1",
+                    "7vqBMPsV52u79a7Vq3y8APrbfpnZHkzwciyWLZYLxXW9ZpdV0zj+PgF7vVgKTAyJWmDYOrFiXbevjGg3vHXgqTiZOqQLalGr1b4u",
+                    "K7KjIG7dieToY/pjzowp6Bsle6U74s1Xt19Flvc+9rsMLP9mT+U9uH/XFa/jpY9ay7NdR/vTreW8fUQ3+sOebX8nNfF3l0Pk9xN8",
+                    "XRb8OAAAAAB6j/q99Sx5PPxP9tfHLyQS/0uq2i0Wkby9GVGmNTlvh1yKVcsTeUh90WgM/EHIHhlp/vkdJ4KQPFWfaAOEjJMI+7z0",
+                    "2+7Tt3/PW/pL5CpeAgAAAHDKHD0PpTqi9nkEN4ekOT9PIP/0esbvKuKPcOtUn0dY/mQoRP7PkPxJBKYFAAAAIH7qfvykzZ/D+OkA",
+                    "8RMAAACA+EmInyRPjsVP7j6osP/T4cdR5LhxVPam32Xgnxtl32n8FLZ/59+E+DxdVJgWAAAA0MPxU/NzEOI5x3bnINTvSSCKAv1G",
+                    "2Lnet8I52ZM+1xtmv/WMW9+9E7RfnEMDndkv82PP7zT/ftSt86irq3w/O7S+d9ct2XnU149a62XnUUd/4PXN03p2jb/P5QwvJ86f",
+                    "8/p3THx+8APgOH6gcbe7fiDMfsX52i4Oe3OPznu8SthvIG7aWePl+uA8ajLrd/nOz6O+Wmstz/Kt2TbL7Wxe7/3YH/Z81Hy2OsnX",
+                    "cR4VAAAA6H3O0H7KatHv6sztp4yHyE+ExE/YTwkAAAD0b/ykeHFT1+OnZ4bf1ZmLn0ZC5BNC/KQgfgIAAAD6Pn4KWwft4nmUg5/8",
+                    "Ls/MeZT3Q+Q/D8k/4TwKAAAA0Lv8B1BLAwQUAAAAAAAAACEAAAAAAAAAAAAAAAAAMAAAADBjOWI4NGUzLWRlZmYtNDIxNS1hZTA5",
+                    "LTIxOGQ2YzFhZDY3My9wcm92ZW5hbmNlL1BLAQIUAxQAAAAIAAZZl116eEYrNQIAALsEAAA1AAAAAAAAAAAAAACAAQAAAAAwYzli",
+                    "ODRlMy1kZWZmLTQyMTUtYWUwOS0yMThkNmMxYWQ2NzMvY2hlY2tzdW1zLnNoYTUxMlBLAQIUAxQAAAAIAAZZl108HUbKKwAAACkA",
+                    "AAAsAAAAAAAAAAAAAACAAYgCAAAwYzliODRlMy1kZWZmLTQyMTUtYWUwOS0yMThkNmMxYWQ2NzMvVkVSU0lPTlBLAQIUAxQAAAAI",
+                    "AAZZl11KQYoJcwAAAHMAAAAyAAAAAAAAAAAAAACAAf0CAAAwYzliODRlMy1kZWZmLTQyMTUtYWUwOS0yMThkNmMxYWQ2NzMvbWV0",
+                    "YWRhdGEueWFtbFBLAQIUAxQAAAAIAAZZl108lKMEEQUAACCEAAA8AAAAAAAAAAAAAACAAcADAAAwYzliODRlMy1kZWZmLTQyMTUt",
+                    "YWUwOS0yMThkNmMxYWQ2NzMvZGF0YS9mZWF0dXJlLXRhYmxlLmJpb21QSwECFAMUAAAAAAAAACEAAAAAAAAAAAAAAAAAMAAAAAAA",
+                    "AAAAAAAAgAErCQAAMGM5Yjg0ZTMtZGVmZi00MjE1LWFlMDktMjE4ZDZjMWFkNjczL3Byb3ZlbmFuY2UvUEsFBgAAAAAFAAUA5QEA",
+                    "AHkJAAAAAA=="
+                ].join().decodeBase64()
+                input[0] = [ file(table.absolutePath), file(metadata.absolutePath), "group" ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.qza[0]).exists() },
+                { assert path(process.out.qza[0]).size() > 0 }
+            )
+        }
+    }
+}

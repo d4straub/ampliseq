@@ -23,7 +23,7 @@ process QIIME2_FEATURETABLE_GROUP {
     qiime feature-table filter-samples \\
         --i-table "${table}" \\
         --m-metadata-file "${metadata}" \\
-        --p-where \"${category}<>\'\'\" \\
+        --p-where '\"${category}\"<>\"\"' \\
         --o-filtered-table "filtered_${category}.qza"
 
     qiime feature-table group \\

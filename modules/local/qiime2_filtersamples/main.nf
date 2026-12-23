@@ -13,7 +13,7 @@ process QIIME2_FILTERSAMPLES {
     path "versions.yml" , emit: versions_qiime2_filtersamples, topic: versions
 
     script:
-    def args = task.ext.args ?: "--p-where \'${filter}<>\"\"\'"
+    def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${filter}"
     """
     export XDG_CONFIG_HOME="./xdgconfig"
@@ -24,6 +24,7 @@ process QIIME2_FILTERSAMPLES {
     qiime feature-table filter-samples \\
         --i-table ${table} \\
         --m-metadata-file ${metadata} \\
+        --p-where '\"${filter}\"<>\"\"' \\
         $args \\
         --o-filtered-table ${prefix}.qza
 
