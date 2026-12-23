@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#1169](https://github.com/nf-core/ampliseq/pull/1169) - Make sure the metadata file is compliant with QIIME2 requirements (by @d4straub)
+
 ### `Dependencies`
 
 ### `Removed`
